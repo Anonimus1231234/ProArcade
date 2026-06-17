@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ProArcade</title>
+    <style>
+        /* =========================================
+           CONFIGURACIÓN ANTI-COPIA Y BASE PREMIUM
+           ========================================= */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent; /* Elimina el flash gris al tocar en iPad */
+        }
+
+        body {
+            /* Bloqueo total de selección para evitar la pantalla azul */
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0b0f19; /* Fondo oscuro moderno */
+            color: #ffffff;
+        }
+
+        /* =========================================
+           INTERFAZ DE USUARIO (UI) PROFESIONAL
+           ========================================= */
+        header {
+            background: rgba(19, 26, 42, 0.8);
+            backdrop-filter: blur(20px); /* Efecto traslúcido estilo iOS */
+            -webkit-backdrop-filter: blur(20px);
+            padding: 25px 40px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #007aff, #00c6ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .contador-juegos {
+            font-size: 14px;
+            color: #8e8e93;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Contenedor principal */
+        .seccion-principal {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Cuadrícula de juegos */
+        .grid-juegos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 25px;
+        }
+
+        /* Tarjeta de juego profesional */
+        .tarjeta-juego {
+            background: #131a2a;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s, cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Efecto al presionar en la pantalla táctil del iPad */
+        .tarjeta-juego:active {
+            transform: scale(0.96);
+            border-color: #007aff;
+        }
+
+        /* Contenedor de la portada */
+        .contenedor-portada {
+            width: 100%;
+            aspect-ratio: 16 / 10; /* Proporción limpia para miniaturas */
+            background: #1e293b;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Imagen de portada */
+        .portada-juego {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Hace que la imagen se adapte perfectamente sin deformarse */
+            transition: transform 0.3s;
+        }
+
+        /* Información del juego debajo de la portada */
+        .info-juego {
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex-grow: 1;
+            justify-content: space-between;
+        }
+
+        .info-juego h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis; /* Si el nombre es muy largo, añade "..." */
+        }
+
+        .boton-accion {
+            background: linear-gradient(135deg, #007aff, #0051af);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            width: 100%;
+            pointer-events: none; /* Evita interferencias con el click de la tarjeta */
+        }
+
+        /* =========================================
+           PANTALLA COMPLETA TOTAL (CINEMÁTICA)
+           ========================================= */
+        #contenedor-pantalla-completa {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #000000;
+            z-index: 9999;
+            flex-direction: column;
+        }
+
+        #boton-cerrar {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        #boton-cerrar:active {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        #contenido-juego {
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+        }
+
+        #contenido-juego iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Pro Arcade</h1>
+        <div class="contador-juegos">11 Juegos Disponibles</div>
+    </header>
+
+    <main class="seccion-principal">
+        <div class="grid-juegos">
+            
+            <div class="tarjeta-juego" onclick="iniciarJuego('ragdollArchers')">
+                <div class="contenedor-portada">
+                    <img src="Portadas/Ragdoll Archers.png" alt="Ragdoll Archers" class="portada-juego" onerror="this.src='https://placehold.co/600x400/1e293b/fff?text=Ragdoll+Archers'">
+                </div>
+                <div class="info-juego">
+                    <h3>Ragdoll Archers</h3>
+                    <button class="boton-accion">Jugar</button>
+                </div>
+            </div>
+
+            <div class="tarjeta-juego" onclick="iniciarJuego('goalkeeperWiz')">
+                <div class="contenedor-portada">
+                    <img src="Portadas/Goalkeeper Wiz.png" alt="Goalkeeper Wiz" class="portada-juego" onerror="this.src='https://placehold.co/600x400/1e293b/fff?text=Goalkeeper+Wiz'">
+                </div>
+                <div class="info-juego">
+                    <h3>Goalkeeper Wiz</h3>
+                    <button class="boton-accion">Jugar</button>
+                </div>
+            </div>
+
+            <div class="tarjeta-juego" onclick="iniciarJuego('freeKick3D')">
+                <div class="contenedor-portada">
+                    <img src="Portadas/Free Kick 3D.png" alt="Free Kick 3D" class="portada-juego" onerror="this.src='https://placehold.co/600x400/1e293b/fff?text=Free+Kick+3D'">
+                </div>
+                <div class="info-juego">
+                    <h3>Free Kick 3D</h3>
+                    <button class="boton-accion">Jugar</button>
+                </div>
+            </div>
+
+            <div class="tarjeta-juego" onclick="iniciarJuego('aSmallWorldCup')">
+                <div class="contenedor-portada">
+                    <img src="Portadas/A Small World Cup.png" alt="A Small World Cup" class="portada-juego" onerror="this.src='https://placehold.co/600x400/1e293b/fff?text=A+Small+World+Cup'">
+                </div>
+                <div class="info-juego">
+                    <h3>A Small World Cup</h3>
+                    <button class="boton-accion">Jugar</button>
+                </div>
+            </div>
+
+            <div class="tarjeta-juego" onclick="iniciarJuego('tinyFishing')">
+                <div class="contenedor-portada">
+                    <img src="Portadas/Tiny Fishing.png" alt="Tiny Fishing" class="portada-juego" onerror="this.src='https://placehold.co/600x400/1e293b/fff?text=Tiny+Fishing'">
+                </div>
+                <div class="info-juego">
+                    <h3>Tiny Fishing</h3>
+                    <button class="boton-accion">Jugar</button>
+                </div>
+            </div>
+
+            <div class="tarjeta-juego" onclick="iniciarJuego('eggyCar')">
+                <div class="contenedor-portada">
+                    <img src="Portadas/Eggy Car.png" alt="Eggy Car" class="portada-juego" onerror="this.src='https://placehold.co/600x400/1e293b/fff?text=Eggy+Car'">
+                </div>
+                <div class="info-juego">
+                    <h3>Eggy Car</h3>
+                    <button class="boton-accion">Jugar</button>
+                </div>
+            </div>
+
+            <div class="tarjeta-juego" onclick="iniciarJuego('basketRandom')">
+                <div class="contenedor-portada">
+                    <img src="Portadas/Basket Random.png" alt="Basket Random" class="portada-juego" onerror="this.src='https://placehold.co/600x400/1e293b/fff?text=Basket+Random'">
+                </div>
+                <div class="info-juego">
+                    <h3>Basket Random</h3>
+                    <button class="boton-accion">Jugar</button>
+                </div>
+            </div>
+
+            <div class="tarjeta-juego" onclick="iniciarJuego('gunSpin')">
+                <div class="contenedor-portada">
+                    <img src="Portadas/Gun Spin.png" alt="Gun Spin" class="portada-juego" onerror="this.src='https://placehold.co/600x400/1e293b/fff?text=Gun+Spin'">
+                </div>
+                <div class="info-juego">
+                    <h3>Gun Spin</h3>
+                    <button class="boton-accion">Jugar</button>
+                </div>
+            </div>
+
+            <div class="tarjeta-juego" onclick="iniciarJuego('stacktris')">
+                <div class="contenedor-portada">
+                    <img src="Portadas/Stacktris.png" alt="Stacktris" class="portada-juego" onerror="this.src='https://placehold.co/600x400/1e293b/fff?text=Stacktris'">
+                </div>
+                <div class="info-juego">
+                    <h3>Stacktris</h3>
+                    <button class="boton-accion">Jugar</button>
+                </div>
+            </div>
+
+            <div class="tarjeta-juego" onclick="iniciarJuego('paperPlane')">
+                <div class="contenedor-portada">
+                    <img src="Portadas/Paper Plane.png" alt="Paper Plane" class="portada-juego" onerror="this.src='https://placehold.co/600x400/1e293b/fff?text=Paper+Plane'">
+                </div>
+                <div class="info-juego">
+                    <h3>Paper Plane</h3>
+                    <button class="boton-accion">Jugar</button>
+                </div>
+            </div>
+
+            <div class="tarjeta-juego" onclick="iniciarJuego('bitlife')">
+                <div class="contenedor-portada">
+                    <img src="Portadas/BiteLife.png" alt="Bitlife" class="portada-juego" onerror="this.src='https://placehold.co/600x400/1e293b/fff?text=Bitlife'">
+                </div>
+                <div class="info-juego">
+                    <h3>Bitlife</h3>
+                    <button class="boton-accion">Jugar</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="contenedor-pantalla-completa">
+        <button id="boton-cerrar" onclick="cerrarJuego()">✕</button>
+        <div id="contenido-juego"></div>
+    </div>
+
+    <script>
+        /* =================================================================
+           ⚠️ APARTADO PARA COPIAR TUS CÓDIGOS HTML DE LOS JUEGOS ⚠️
+           ================================================================= */
+        const codigosDeJuegos = {
+            // Corregido: Coincide exactamente con 'ragdollArchers' y tiene la URL directa estable
+            'ragdollArchers': `<iframe src="https://bitlifeonline.github.io/ragdoll-archers/" allowfullscreen></iframe>`,
+            
+            'goalkeeperWiz':  `<iframe src="Pega_Aqui_La_URL_De_Goalkeeper_Wiz" allowfullscreen></iframe>`,
+            'freeKick3D':     `<iframe src="Pega_Aqui_La_URL_De_Free_Kick_3D" allowfullscreen></iframe>`,
+            'aSmallWorldCup': `<iframe src="Pega_Aqui_La_URL_De_A_Small_World_Cup" allowfullscreen></iframe>`,
+            'tinyFishing':    `<iframe src="Pega_Aqui_La_URL_De_Tiny_Fishing" allowfullscreen></iframe>`,
+            'eggyCar':        `<iframe src="Pega_Aqui_La_URL_De_Eggy_Car" allowfullscreen></iframe>`,
+            'basketRandom':   `<iframe src="Pega_Aqui_La_URL_De_Basket_Random" allowfullscreen></iframe>`,
+            'gunSpin':        `<iframe src="Pega_Aqui_La_URL_De_Gun_Spin" allowfullscreen></iframe>`,
+            'stacktris':      `<iframe src="Pega_Aqui_La_URL_De_Stacktris" allowfullscreen></iframe>`,
+            'paperPlane':     `<iframe src="Pega_Aqui_La_URL_De_Paper_Plane" allowfullscreen></iframe>`,
+            'bitlife':        `<iframe src="Pega_Aqui_La_URL_De_Bitlife" allowfullscreen></iframe>`
+        };
+
+        /* =================================================================
+           LÓGICA DEL SISTEMA REPARADA (iOS / iPad Friendly)
+           ================================================================= */
+        const contenedor = document.getElementById('contenedor-pantalla-completa');
+        const contenido = document.getElementById('contenido-juego');
+
+        function iniciarJuego(idDelJuego) {
+            // 1. Mostrar la capa negra inmediatamente antes de cualquier otra acción
+            contenedor.style.display = 'flex';
+
+            // 2. Cargar el iframe correspondiente de manera limpia
+            if (codigosDeJuegos[idDelJuego]) {
+                contenido.innerHTML = codigosDeJuegos[idDelJuego];
+            } else {
+                contenido.innerHTML = "<h2 style='color:white; text-align:center; font-family:sans-serif; margin-top:200px;'>Código no configurado aún</h2>";
+            }
+
+            // 3. Solicitar pantalla completa nativa sin interrumpir la renderización
+            setTimeout(() => {
+                if (contenedor.requestFullscreen) {
+                    contenedor.requestFullscreen().catch(err => console.log("Pantalla completa no soportada"));
+                } else if (contenedor.webkitRequestFullscreen) { 
+                    contenedor.webkitRequestFullscreen();
+                }
+            }, 50);
+        }
+
+        function cerrarJuego() {
+            if (document.exitFullscreen) {
+                document.exitFullscreen().catch(err => {});
+            } else if (document.webkitExitFullscreen) { 
+                document.webkitExitFullscreen();
+            }
+            contenedor.style.display = 'none';
+            contenido.innerHTML = ''; 
+        }
+    </script>
+</body>
+</html>
